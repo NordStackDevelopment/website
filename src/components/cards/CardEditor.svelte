@@ -27,6 +27,23 @@
   let qrSvg = $state('');
   let bannerInput: HTMLInputElement;
 
+  // Image cleanup: the files the saved card uses, and files uploaded in this editing session.
+  // Files that end up unused are deleted from storage (best effort) after a save or a card delete.
+  let storedUrls: (string | null)[] = [];
+  const uploadedUrls = new Set<string>();
+
+  const pathOf = (url: string | null | undefined) =>
+    url?.match(new RegExp(`/${BUCKET}/([^/?#]+)$`))?.[1] ?? null;
+
+  async function deleteUnused(keep: (string | null)[]) {
+    const candidates = [...storedUrls, ...uploadedUrls];
+    const paths = [...new Set(candidates.filter((u) => u && !keep.includes(u)).map(pathOf))].filter(
+      (p): p is string => !!p
+    );
+    if (paths.length) await getBrowserSupabase().storage.from(BUCKET).remove(paths);
+    for (const u of [...uploadedUrls]) if (!keep.includes(u)) uploadedUrls.delete(u);
+  }
+
   onMount(async () => {
     if (isNew) return;
     const { data, error: err } = await getBrowserSupabase().from('cards').select('*').eq('id', id).maybeSingle();
@@ -35,6 +52,7 @@
     else {
       const { id: _i, created_at: _c, updated_at: _u, ...rest } = data as Card;
       form = { ...rest, links: rest.links ?? [] };
+      storedUrls = [rest.photo_url, rest.banner_url];
     }
   });
 
@@ -74,7 +92,9 @@
       const supabase = getBrowserSupabase();
       const { error: err } = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
       if (err) throw err;
-      form[field] = supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+      const publicUrl = supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+      uploadedUrls.add(publicUrl);
+      form[field] = publicUrl;
     } catch (err) {
       error = err instanceof Error ? err.message : 'Upload failed';
     } finally {
@@ -110,6 +130,10 @@
       error = res.error.code === '23505' ? 'That link is already taken. Click “Regenerate link”.' : res.error.message;
       return;
     }
+    // The card is saved: delete images it no longer uses (replaced, removed or abandoned uploads).
+    const keep = [form.photo_url, form.banner_url];
+    await deleteUnused(keep);
+    storedUrls = keep;
     if (isNew) window.location.replace(`/cards/admin/${res.data.id}`);
     else notice = 'Saved.';
   }
@@ -118,7 +142,10 @@
     if (!form || !confirm(`Delete ${form.full_name || 'this card'}? Its link will stop working. This can't be undone.`)) return;
     const { error: err } = await getBrowserSupabase().from('cards').delete().eq('id', id);
     if (err) error = err.message;
-    else window.location.replace('/cards/admin');
+    else {
+      await deleteUnused([]);
+      window.location.replace('/cards/admin');
+    }
   }
 
   function regenerate() {
