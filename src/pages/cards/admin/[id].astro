@@ -1,0 +1,12 @@
+---
+import Site from '../../../layouts/Site.astro';
+import AdminEditor from '../../../components/cards/AdminEditor.svelte';
+import '../../../styles/cards.css';
+
+// Rendered on demand: card ids are not known at build time.
+export const prerender = false;
+const { id } = Astro.params;
+---
+<Site title="Edit card" noindex>
+  <div class="nc"><AdminEditor client:only="svelte" id={id ?? 'new'} /></div>
+</Site>

@@ -39,7 +39,7 @@ test.describe('phone menu', () => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Menu' }).click();
     await page.getByRole('dialog', { name: 'Site menu' }).getByRole('link', { name: 'Photos' }).click();
-    await expect(page).toHaveURL(/\/photos$/);
+    await expect(page).toHaveURL(/\/photos\/?$/);
   });
 
   test('every page fits the phone width', async ({ page }) => {

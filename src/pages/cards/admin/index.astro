@@ -1,0 +1,8 @@
+---
+import Site from '../../../layouts/Site.astro';
+import AdminList from '../../../components/cards/AdminList.svelte';
+import '../../../styles/cards.css';
+---
+<Site title="Cards admin" noindex>
+  <div class="nc"><AdminList client:only="svelte" /></div>
+</Site>

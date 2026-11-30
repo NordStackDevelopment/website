@@ -2,7 +2,7 @@
 
 The NordStack website: projects, builds and photographs. Built with [Astro](https://astro.build) and TypeScript,
 with [Svelte](https://svelte.dev) for the admin forms and [Supabase](https://supabase.com) for content, photos and
-sign-in. Hosted on Cloudflare Pages.
+sign-in. Hosted on Cloudflare Workers (static pages plus the on-demand `/cards` routes).
 
 ## Run it
 
