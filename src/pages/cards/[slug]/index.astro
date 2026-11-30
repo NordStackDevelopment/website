@@ -1,0 +1,29 @@
+---
+import Site from '../../../layouts/Site.astro';
+import CardView from '../../../components/cards/CardView.svelte';
+import { getPublishedCard } from '../../../lib/cards/getCard';
+import '../../../styles/cards.css';
+
+// Cards are created at any time, so this page is rendered on demand.
+export const prerender = false;
+const { slug = '' } = Astro.params;
+const card = await getPublishedCard(slug);
+if (!card) Astro.response.status = 404;
+const sub = card ? [card.job_title, card.company].filter(Boolean).join(' · ') : '';
+---
+<Site
+  title={card ? card.full_name : 'Card not found'}
+  description={sub || undefined}
+  noindex
+>
+  <div class="nc">
+    {card ? (
+      <CardView card={card} />
+    ) : (
+      <div class="notfound">
+        <h1>Card not found</h1>
+        <p class="muted">This link may be mistyped or no longer active.</p>
+      </div>
+    )}
+  </div>
+</Site>
