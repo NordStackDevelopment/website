@@ -1,0 +1,7 @@
+{
+  // Cloudflare Workers deployment (static pages + the on-demand /cards routes).
+  // The Astro adapter fills in the entry file and the static assets folder at build time.
+  "name": "nordstack",
+  "compatibility_date": "2026-11-23",
+  "observability": { "enabled": true }
+}

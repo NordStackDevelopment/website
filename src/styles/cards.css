@@ -1,0 +1,82 @@
+/* NordStack business cards (/cards). Uses the site's brand tokens (tokens.css) and the
+   shared Cinzel / EB Garamond type. Every rule sits under .nc so it can't touch other pages.
+   Light-on-dark only, like the rest of the site. */
+.nc {
+  --accent: var(--green);
+  --surface: var(--layer-2);
+  --field: var(--placeholder);
+  --danger: #E0A0A6;
+  --ok: #A9C5A0;
+  background: linear-gradient(var(--layer-1), var(--layer-3));
+  color: var(--bone);
+  min-height: 70vh;
+}
+.nc .muted { font-size: var(--text-small); }
+.nc code { font-family: var(--font-mono); font-size: 14px; }
+
+/* ---------- Public card ---------- */
+.nc .card-wrap { display: flex; flex-direction: column; align-items: center; padding: clamp(32px, 6vw, 72px) var(--gutter); }
+.nc .card { width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--card-border); border-radius: var(--radius); overflow: hidden; }
+.nc .card-banner { height: 120px; background: linear-gradient(135deg, var(--banner, var(--accent)), color-mix(in srgb, var(--banner, var(--accent)) 60%, #000)); background-size: cover; background-position: center; }
+.nc .card-body { padding: 0 24px 28px; }
+.nc .avatar { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; border: 4px solid var(--surface); margin-top: -56px; background: var(--placeholder); display: block; position: relative; }
+.nc .avatar-fallback { display: flex; align-items: center; justify-content: center; font-family: var(--font-heading); font-weight: 700; font-size: 34px; letter-spacing: .04em; color: var(--bone); background: var(--accent); }
+.nc .name { font-size: clamp(26px, 5vw, 32px); margin: 14px 0 2px; line-height: 1.15; }
+.nc .role { margin: 0; color: var(--muted); font-size: var(--text-small); }
+.nc .bio { margin: 14px 0 0; font-size: var(--text-small); white-space: pre-line; }
+.nc .actions { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+.nc .actions .btn { flex: 1; min-width: 100px; justify-content: center; }
+.nc .actions .btn-solid { flex: 1 1 100%; }
+.nc .links { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 8px; }
+.nc .links a { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: var(--tap); padding: 10px 16px; border: 1px solid var(--card-border); border-radius: var(--radius); text-decoration: none; }
+.nc .links a:hover { border-color: var(--muted); opacity: 1; }
+.nc .links span { font-family: var(--font-heading); font-weight: 600; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; }
+.nc .links small { color: var(--muted); font-size: var(--text-caption); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.nc .foot { margin: 20px 0 0; font-family: var(--font-mono); font-size: 12px; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; }
+.nc .notfound { text-align: center; padding: clamp(80px, 12vw, 160px) var(--gutter); }
+.nc .notfound h1 { font-size: var(--text-h2); margin-bottom: 12px; }
+
+/* ---------- Admin ---------- */
+.nc .admin { max-width: 1100px; margin: 0 auto; padding: 32px var(--gutter) 72px; }
+.nc .admin h1 { font-size: var(--text-h2); }
+.nc .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+.nc .bar .right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.nc .panel { background: var(--surface); border: 1px solid var(--card-border); border-radius: var(--radius); padding: 20px; }
+.nc .abtn { font-family: var(--font-heading); font-weight: 700; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; min-height: var(--tap); padding: 0 18px; display: inline-flex; align-items: center; border-radius: var(--radius); border: 1px solid var(--bone); background: transparent; color: var(--bone); }
+.nc .abtn:hover { opacity: .85; }
+.nc .abtn.primary { background: var(--bone); color: var(--green); }
+.nc .abtn.danger { border-color: var(--danger); color: var(--danger); }
+.nc .abtn:disabled { opacity: .5; cursor: not-allowed; }
+.nc .err { color: var(--danger); font-size: var(--text-small); }
+.nc .ok { color: var(--ok); font-size: var(--text-small); }
+.nc .login { max-width: 400px; margin: 10vh auto; }
+.nc .rows { display: grid; gap: 8px; }
+.nc .row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--card-border); border-radius: var(--radius); background: var(--surface); flex-wrap: wrap; }
+.nc .row .who { flex: 1; min-width: 180px; }
+.nc .row .who b { display: block; font-family: var(--font-heading); font-weight: 600; letter-spacing: .03em; }
+.nc .row code { color: var(--muted); }
+.nc .pill { font-family: var(--font-mono); font-size: 12px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--rule); color: var(--muted); }
+.nc .editor { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 24px; align-items: start; }
+@media (max-width: 960px) { .nc .editor { grid-template-columns: 1fr; } }
+.nc .form { display: grid; gap: 16px; }
+.nc .form label { display: grid; gap: 6px; font-family: var(--font-heading); font-weight: 600; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.nc .form input, .nc .form textarea, .nc .form select, .nc .login input { font-family: var(--font-body); font-size: 18px; letter-spacing: 0; text-transform: none; padding: 10px 12px; min-height: var(--tap); border-radius: var(--radius); border: 1px solid var(--muted); background: var(--field); color: var(--bone); width: 100%; }
+.nc .form input:focus-visible, .nc .form textarea:focus-visible, .nc .form select:focus-visible, .nc .login input:focus-visible { outline: 2px solid var(--bone); outline-offset: 2px; }
+.nc .form input[type="checkbox"] { width: 22px; min-height: 22px; accent-color: var(--bone); }
+.nc .form textarea { min-height: 100px; resize: vertical; }
+.nc .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 560px) { .nc .grid2 { grid-template-columns: 1fr; } }
+.nc .preview { position: sticky; top: 16px; border: 1px dashed var(--rule); border-radius: var(--radius); overflow: hidden; }
+.nc .preview .card-wrap { padding: 16px; }
+.nc .linkrow { display: grid; grid-template-columns: 1fr 1.6fr auto; gap: 8px; }
+.nc .sluglink { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.nc .sluglink code { background: var(--field); padding: 8px 10px; border-radius: var(--radius); border: 1px solid var(--rule); }
+.nc .sub { font-family: var(--font-heading); font-weight: 600; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.nc .swatches { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.nc .swatch { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--muted); padding: 0; }
+.nc .swatch.on { outline: 2px solid var(--bone); outline-offset: 2px; }
+.nc .seg { display: inline-flex; border: 1px solid var(--bone); border-radius: var(--radius); overflow: hidden; }
+.nc .seg button { border: 0; background: transparent; color: var(--bone); min-height: var(--tap); padding: 0 16px; font-family: var(--font-heading); font-weight: 700; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+.nc .seg button.on { background: var(--bone); color: var(--green); }
+.nc .bannerthumb { height: 72px; border-radius: var(--radius); background-size: cover; background-position: center; border: 1px solid var(--rule); }
+.nc .qrbox { width: 160px; margin: 0 auto; background: #fff; padding: 4px; border-radius: var(--radius); }

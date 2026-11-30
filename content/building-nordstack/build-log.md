@@ -46,8 +46,8 @@ and empty sections simply don't appear.
 
 ## Layer 3 · The plan and the foundations
 
-- **Status:** In progress
-- **Dates:** 2026-10-31 –
+- **Status:** Done
+- **Dates:** 2026-10-31
 - **Photo:** `images/layer-03-first-page.png`
 - **Caption:** The very first page the new site served: just the logo on the layered background.
 
@@ -63,16 +63,55 @@ Today the project skeleton went in: Astro with strict TypeScript, Svelte, the Su
 files straight from the brand kit, and a first test that opens the page and checks the logo is there. The build and
 the test both pass.
 
-**Up next in this layer:** the GitHub repository and Cloudflare Pages, so every change gets its own preview link.
+Then the code went up to GitHub and hosting was connected. Cloudflare Pages builds the `main` branch into the live
+site and gives every other branch its own preview link, so nothing reaches the live site before it has been looked
+at. Work happens in three layers of branches: small `feat/` and `fix/` branches merge into `dev`, and `dev` merges
+into `main` only when a whole phase is done and tested. The first live page was the logo on its layered background.
 
 ## Layer 4 · Look and layout
 
-- **Status:** Next
-- **Dates:**
+- **Status:** Done
+- **Dates:** 2026-10-31
+- **Photo:** `images/layer-04-home-desktop.png`
+- **Caption:** The Home page, built for real: five layers from ink to bottle green, joined by ridged edges.
+
+The design became code. The colours, type sizes and spacing went into one tokens file, and Cinzel and EB Garamond are
+now served from the site itself instead of from Google. The navbar, the ridged edge between layers and the footer are
+shared parts, so every page gets them for free.
+
+The Home page came next, rebuilt from the approved design. The "Now building" band isn't sample text: it shows this
+very build log, reading its layers from the same place the rest of the content will come from. The Work filter works
+without a page reload and tells screen readers how many items are showing. On a phone everything stacks into one
+column with no sideways scrolling, and a test checks that on every build.
+
+## Layer 5 · The pages
+
+- **Status:** In progress
+- **Dates:** 2026-10-31 –
 - **Photo:**
 - **Caption:**
 
-The shared navbar, ridged layers and footer, with self-hosted fonts, then the Home page.
+With the look in place, the pages started arriving, starting with this one. The build log you're reading isn't typed
+into the page: it's a plain text file kept alongside the code, one section per layer. When the site is built, each
+section becomes a band on the page, the newest photo goes to the top, and the jump list, progress bar and reading
+time are worked out from the text. Adding a layer is just adding a section to the file.
+
+The site's two main branches are now locked down as well. Nothing can be pushed straight to them, they can't be
+deleted or rewritten, and a change only gets in through a pull request whose tests have passed.
+
+The Projects pages came next and work the same way. Each project is one text file with a few facts at the top
+(what kind it is, its status, the stack, links) and the write-up below. The list page groups them with a filter for
+apps, tools, web and scripts, and every project page links back to its build log when it has one. This site is the
+first project on the list.
+
+Photos followed. Collections are grouped by year, and each one opens into a column of large frames with the
+camera settings beside them. Clicking a photo opens a full-screen viewer that works with the keyboard: the arrow
+keys move between photos and Escape closes it. Until the database arrives in the next phase, the collections are
+sample placeholders.
+
+The last public page is About: the story, the gear, and a contact form. The form already checks what you type
+and tells you what's missing, and it has a hidden field that catches bots. It doesn't send anything yet. That gets
+connected once the database is in place.
 
 ## Parts
 
