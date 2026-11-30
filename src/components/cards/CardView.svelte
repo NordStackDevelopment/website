@@ -1,11 +1,16 @@
 <script lang="ts">
   import type { Card } from '../../lib/cards/types';
-  import { onMount } from 'svelte';
   import { safeUrl } from '../../lib/cards/url';
   import { androidContactIntent } from '../../lib/cards/androidContact';
 
   type CardData = Omit<Card, 'id' | 'created_at' | 'updated_at' | 'published'>;
-  let { card, preview = false }: { card: CardData; preview?: boolean } = $props();
+  // `vcardUrl` is the full .vcf address. `android` is decided on the server from the User-Agent.
+  let {
+    card,
+    preview = false,
+    android = false,
+    vcardUrl = '',
+  }: { card: CardData; preview?: boolean; android?: boolean; vcardUrl?: string } = $props();
 
   const initials = (name: string) =>
     name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('');
@@ -27,17 +32,9 @@
   );
   // iPhones open the .vcf straight into "Add contact". Android can't, so there the button opens the
   // Contacts app's new-contact screen with the details filled in (the .vcf stays as a fallback).
-  let isAndroid = $state(false);
-  onMount(() => {
-    isAndroid = /Android/i.test(navigator.userAgent);
-  });
   const vcardHref = $derived(`/cards/${card.slug}/vcard`);
   const saveHref = $derived(
-    preview
-      ? '#'
-      : isAndroid
-        ? androidContactIntent(card as Card, new URL(vcardHref, window.location.origin).href)
-        : vcardHref
+    preview ? '#' : android && vcardUrl ? androidContactIntent(card as Card, vcardUrl) : vcardHref
   );
   const bannerStyle = $derived(
     card.banner_url ? `background-image: url("${card.banner_url.replace(/"/g, '%22')}")` : undefined
