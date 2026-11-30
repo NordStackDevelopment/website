@@ -14,7 +14,7 @@ function clean(v: string | null | undefined): string {
   return (v ?? "").replace(/[\r\n]+/g, " ").trim();
 }
 
-export function buildVCard(card: Card, pageUrl: string): string {
+export function buildVCard(card: Card): string {
   const name = clean(card.full_name);
   const parts = name.split(/\s+/);
   const last = parts.length > 1 ? parts[parts.length - 1] : "";
@@ -36,9 +36,8 @@ export function buildVCard(card: Card, pageUrl: string): string {
   const linkedin = safeUrl(card.linkedin);
   if (website) lines.push(`URL:${website}`);
   if (linkedin) lines.push(`URL:${linkedin}`);
-  if (clean(card.address)) lines.push(`ADR;TYPE=WORK:;;${esc(clean(card.address))};;;;`);
+  if (clean(card.address)) lines.push(`ADR:;;${esc(clean(card.address))};;;;`);
   if (clean(card.bio)) lines.push(`NOTE:${esc(clean(card.bio))}`);
-  lines.push(`URL;TYPE=card:${pageUrl}`);
   lines.push("END:VCARD");
   return lines.join("\r\n") + "\r\n";
 }
