@@ -10,5 +10,7 @@ export default defineConfig({
   // The Cloudflare adapter lets a few pages run on demand: the business cards under /cards/<name>.
   // Every other page stays static (prerendered).
   adapter: cloudflare(),
+  // The site doesn't use sessions, so skip the KV namespace the adapter would otherwise add.
+  session: false,
   integrations: [svelte()],
 });
