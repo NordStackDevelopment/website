@@ -1,16 +1,10 @@
 <script lang="ts">
   import type { Card } from '../../lib/cards/types';
   import { safeUrl } from '../../lib/cards/url';
-  import { androidContactIntent } from '../../lib/cards/androidContact';
+  import { onMount } from 'svelte';
 
   type CardData = Omit<Card, 'id' | 'created_at' | 'updated_at' | 'published'>;
-  // `vcardUrl` is the full .vcf address. `android` is decided on the server from the User-Agent.
-  let {
-    card,
-    preview = false,
-    android = false,
-    vcardUrl = '',
-  }: { card: CardData; preview?: boolean; android?: boolean; vcardUrl?: string } = $props();
+  let { card, preview = false }: { card: CardData; preview?: boolean } = $props();
 
   const initials = (name: string) =>
     name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('');
@@ -30,12 +24,38 @@
   const mapsUrl = $derived(
     address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` : null
   );
-  // iPhones open the .vcf straight into "Add contact". Android can't, so there the button opens the
-  // Contacts app's new-contact screen with the details filled in (the .vcf stays as a fallback).
+  // iPhones open the .vcf straight into "Add contact". Android can't, so on Android Chrome the button
+  // opens the phone's share menu with the contact file; picking Contacts opens the import screen.
+  // If sharing isn't possible, the button is a normal link that downloads the .vcf.
   const vcardHref = $derived(`/cards/${card.slug}/vcard`);
-  const saveHref = $derived(
-    preview ? '#' : android && vcardUrl ? androidContactIntent(card as Card, vcardUrl) : vcardHref
-  );
+  let vcf = $state<File | null>(null);
+
+  onMount(async () => {
+    if (preview || !/Android/i.test(navigator.userAgent) || !navigator.canShare) return;
+    try {
+      const res = await fetch(`/cards/${card.slug}/vcard`);
+      if (!res.ok) return;
+      const name = card.full_name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '') || 'contact';
+      const file = new File([await res.blob()], `${name}.vcf`, { type: 'text/vcard' });
+      if (navigator.canShare({ files: [file] })) vcf = file;
+    } catch {
+      /* keep the plain download link */
+    }
+  });
+
+  async function saveContact(e: MouseEvent) {
+    if (preview) {
+      e.preventDefault();
+      return;
+    }
+    if (!vcf) return; // normal link: downloads (or, on iPhone, opens) the .vcf
+    e.preventDefault();
+    try {
+      await navigator.share({ files: [vcf], title: card.full_name });
+    } catch (err) {
+      if ((err as Error).name !== 'AbortError') window.location.href = vcardHref;
+    }
+  }
   const bannerStyle = $derived(
     card.banner_url ? `background-image: url("${card.banner_url.replace(/"/g, '%22')}")` : undefined
   );
@@ -57,11 +77,7 @@
       {#if card.bio}<p class="bio">{card.bio}</p>{/if}
 
       <div class="actions">
-        <a
-          class="btn btn-solid"
-          href={saveHref}
-          onclick={preview ? (e) => e.preventDefault() : undefined}
-        >Save contact</a>
+        <a class="btn btn-solid" href={preview ? '#' : vcardHref} onclick={saveContact}>Save contact</a>
         {#if mainEmail}<a class="btn btn-outline" href={`mailto:${mainEmail}`}>Email</a>{/if}
         {#if mainTel}<a class="btn btn-outline" href={`tel:${mainTel}`}>Call</a>{/if}
       </div>
