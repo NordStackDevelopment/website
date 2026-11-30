@@ -36,7 +36,7 @@ export function buildVCard(card: Card): string {
   const linkedin = safeUrl(card.linkedin);
   if (website) lines.push(`URL:${website}`);
   if (linkedin) lines.push(`URL:${linkedin}`);
-  if (clean(card.address)) lines.push(`ADR:;;${esc(clean(card.address))};;;;`);
+  if (clean(card.address)) lines.push(`ADR;TYPE=HOME:;;${esc(clean(card.address))};;;;`);
   if (clean(card.bio)) lines.push(`NOTE:${esc(clean(card.bio))}`);
   lines.push("END:VCARD");
   return lines.join("\r\n") + "\r\n";
