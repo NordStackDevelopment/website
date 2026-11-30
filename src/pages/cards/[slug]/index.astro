@@ -2,7 +2,6 @@
 import Site from '../../../layouts/Site.astro';
 import CardView from '../../../components/cards/CardView.svelte';
 import { getPublishedCard } from '../../../lib/cards/getCard';
-import { cardUrl } from '../../../lib/cards/config';
 import '../../../styles/cards.css';
 
 // Cards are created at any time, so this page is rendered on demand.
@@ -10,9 +9,6 @@ export const prerender = false;
 const { slug = '' } = Astro.params;
 const card = await getPublishedCard(slug);
 if (!card) Astro.response.status = 404;
-// Android can't open a downloaded contact file directly, so it gets a different Save contact link.
-const android = /Android/i.test(Astro.request.headers.get('user-agent') ?? '');
-Astro.response.headers.set('Vary', 'User-Agent');
 const sub = card ? [card.job_title, card.company].filter(Boolean).join(' · ') : '';
 ---
 <Site
@@ -22,7 +18,7 @@ const sub = card ? [card.job_title, card.company].filter(Boolean).join(' · ') :
 >
   <div class="nc">
     {card ? (
-      <CardView card={card} android={android} vcardUrl={`${cardUrl(card.slug)}/vcard`} />
+      <CardView card={card} client:load />
     ) : (
       <div class="notfound">
         <h1>Card not found</h1>
