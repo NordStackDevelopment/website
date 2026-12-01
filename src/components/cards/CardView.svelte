@@ -29,17 +29,39 @@
   // If sharing isn't possible, the button is a normal link that downloads the .vcf.
   const vcardHref = $derived(`/cards/${card.slug}/vcard`);
   let vcf = $state<File | null>(null);
+  // Add ?debug=1 to the card address to see why sharing does or doesn't work on a phone.
+  let debug = $state(false);
+  let log = $state<string[]>([]);
+  const note = (s: string) => {
+    if (debug) log = [...log, s];
+  };
 
   onMount(async () => {
+    debug = new URLSearchParams(window.location.search).has('debug');
+    note(`android: ${/Android/i.test(navigator.userAgent)}`);
+    note(`canShare: ${typeof navigator.canShare}, share: ${typeof navigator.share}`);
     if (preview || !/Android/i.test(navigator.userAgent) || !navigator.canShare) return;
     try {
       const res = await fetch(`/cards/${card.slug}/vcard`);
+      note(`fetch: ${res.status}`);
       if (!res.ok) return;
-      const name = card.full_name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '') || 'contact';
-      const file = new File([await res.blob()], `${name}.vcf`, { type: 'text/vcard' });
-      if (navigator.canShare({ files: [file] })) vcf = file;
-    } catch {
-      /* keep the plain download link */
+      const blob = await res.blob();
+      const name =
+        card.full_name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '') ||
+        'contact';
+      // Try the usual contact file types; use the first one this browser agrees to share.
+      for (const type of ['text/vcard', 'text/x-vcard', 'text/plain']) {
+        const file = new File([blob], `${name}.vcf`, { type });
+        const ok = navigator.canShare({ files: [file] });
+        note(`canShare ${type}: ${ok}`);
+        if (ok) {
+          vcf = file;
+          break;
+        }
+      }
+      if (!vcf) note('no file type can be shared: using the plain download');
+    } catch (err) {
+      note(`prefetch error: ${(err as Error).name}: ${(err as Error).message}`);
     }
   });
 
@@ -48,12 +70,18 @@
       e.preventDefault();
       return;
     }
-    if (!vcf) return; // normal link: downloads (or, on iPhone, opens) the .vcf
+    if (!vcf) {
+      note('click: no shareable file, downloading');
+      return; // normal link: downloads (or, on iPhone, opens) the .vcf
+    }
     e.preventDefault();
     try {
       await navigator.share({ files: [vcf], title: card.full_name });
+      note('share: done');
     } catch (err) {
-      if ((err as Error).name !== 'AbortError') window.location.href = vcardHref;
+      const name = (err as Error).name;
+      note(`share error: ${name}: ${(err as Error).message}`);
+      if (name !== 'AbortError' && !debug) window.location.href = vcardHref;
     }
   }
   const bannerStyle = $derived(
@@ -81,6 +109,8 @@
         {#if mainEmail}<a class="btn btn-outline" href={`mailto:${mainEmail}`}>Email</a>{/if}
         {#if mainTel}<a class="btn btn-outline" href={`tel:${mainTel}`}>Call</a>{/if}
       </div>
+
+      {#if debug}<pre class="foot" style="white-space: pre-wrap; text-transform: none; margin-top: 16px">{log.join('\n')}</pre>{/if}
 
       <ul class="links">
         {#if card.work_email}
